@@ -1,0 +1,29 @@
+/* VOICE: confident engineer, crisp, no hype
+   IDEA: a block explorer: his career is a chain of confirmed blocks
+   PICTURE: isometric blocks chained upward, latest block in blue
+   COLOUR and TYPE: ice ground, deep ink, one electric blue; Space Grotesk + Inter
+   LAYOUT: full-width bands, ice / ink ticker / white / ink / blue contact */
+@font-face{font-family:"Space Grotesk";src:url(/fonts/SpaceGrotesk.woff2) format("woff2");font-weight:300 700;font-display:swap}
+@font-face{font-family:"Inter";src:url(/fonts/Inter.woff2) format("woff2");font-weight:100 900;font-display:swap}
+:root{color-scheme:light dark;
+  --bg:light-dark(#dff1f7,#06222e); --ink:light-dark(#06222e,#dff1f7); --soft:light-dark(#3f5f6c,#9cc3d1);
+  --card:light-dark(#ffffff,#0b3241); --line:light-dark(#b9dbe6,#184a5c); --accent:#2d5bff;
+  --deep:#06222e; --deep-ink:#dff1f7; --alt:light-dark(#f4fbfd,#082a38);
+  --c-top:light-dark(#ffffff,#11465a); --c-left:light-dark(#bfe3ee,#0b3a4b); --c-right:light-dark(#93cbdc,#082c3a); --c-stroke:light-dark(#06222e,#7fc4d9)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3,.disp{font-family:"Space Grotesk",Inter,sans-serif;font-weight:600;letter-spacing:-.02em;text-wrap:balance}
+a{color:inherit;text-decoration-color:var(--accent);text-decoration-thickness:2px;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1200px;margin:0 auto;padding:0 max(5vw,20px)}
+.btn{display:inline-flex;align-items:center;min-height:46px;padding:0 20px;border-radius:999px;background:var(--ink);color:var(--bg);font-weight:600;font-size:15px;text-decoration:none;border:2px solid var(--ink);transition:transform .15s}
+.btn:hover{transform:translateY(-2px)}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn.acc{background:var(--accent);border-color:var(--accent);color:#fff}
+.band{padding:clamp(64px,8vw,112px) 0}
+.alt{background:var(--alt)}
+h2{font-size:clamp(32px,4vw,52px);line-height:1.05;margin:0}
+.intro{color:var(--soft);max-width:60ch;margin:14px 0 0;font-size:18px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
