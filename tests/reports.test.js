@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { projects } from '../src/data.js'
-import { reports, seriesFor } from '../src/reports.js'
+import { reports, seriesFor, metricsFor, combine, display } from '../src/reports.js'
 
 test('case study links are unique and both reports are available', () => {
   assert.equal(new Set(projects.map(project => project.id)).size, projects.length)
@@ -9,21 +9,19 @@ test('case study links are unique and both reports are available', () => {
     assert.ok(projects.find(project => project.id === id && project.report === id))
   }
 })
-
-for (const [id, report] of Object.entries(reports)) {
-  test(id + ' weekly totals reconcile across the groups', () => {
-    const totals = seriesFor(id)
-    const groups = report.groups.map(group => seriesFor(id, group))
-    assert.equal(totals.length, 12)
-    for (const [week, total] of totals.entries()) {
-      assert.equal(total.volume, groups.reduce((sum, rows) => sum + rows[week].volume, 0))
-      for (const row of [total, ...groups.map(rows => rows[week])]) {
-        assert.equal(row.values.length, report.metrics.length)
-        for (const [index, n] of row.values.entries()) {
-          assert.ok(Number.isFinite(n) && n >= 0)
-          if (!report.metrics[index].hours) assert.ok(n <= 100)
-        }
-      }
-    }
-  })
-}
+test('2014 shipment counts reconcile, including transport modes with no observations',()=>{
+  assert.deepEqual(combine(seriesFor('logistics')), [908,748,160])
+  for(const mode of reports.logistics.groups){
+    for(const [count,early,late] of seriesFor('logistics',mode)) assert.equal(count,early+late)
+  }
+  const missing=metricsFor('logistics',seriesFor('logistics','Ocean')[0])
+  assert.deepEqual(missing,[0,null,0])
+  assert.equal(display('logistics',1,missing[1]),'—')
+})
+test('weekly incidents and weighted rates agree with UCI totals for the selected dates',()=>{
+  const totals=combine(seriesFor('helpdesk'))
+  assert.deepEqual(totals,[22114,244,10105])
+  const metrics=metricsFor('helpdesk',totals)
+  assert.equal(display('helpdesk',1,metrics[1]),'1.1%')
+  assert.equal(display('helpdesk',2,metrics[2]),'45.7%')
+})

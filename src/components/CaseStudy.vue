@@ -2,7 +2,7 @@
 import { computed, ref } from 'vue'
 import Report from './Report.vue'
 import Icon from './Icon.vue'
-import Blocks from './Blocks.vue'
+import CodeView from './CodeView.vue'
 const props=defineProps({ project:Object })
 defineEmits(['close'])
 const index=ref(0), zoom=ref(), copied=ref(false), fallback=ref('')
@@ -28,7 +28,7 @@ async function share(){
       <h2 id="project-title">{{project.title}}<span>.</span></h2>
       <p>{{project.summary}}</p>
       <div v-if="project.report">
-        <p class="notice"><b>Interactive reconstruction</b> of my Power BI work using sample data. Select a metric, week or {{project.report==='logistics'?'department':'support agent'}} to explore the report.</p>
+        <p class="notice"><b>Public data analysis</b> · {{project.report==='logistics'?'USAID shipment history, 2014':'UCI service desk incidents, 2016'}}. Select a metric or a date on the chart to explore the data.</p>
         <Report :type="project.report"/>
       </div>
       <div v-else-if="project.shots">
@@ -41,7 +41,7 @@ async function share(){
           <img :src="'/'+shot.src" :alt="shot.alt">
         </dialog>
       </div>
-      <div v-else class="stage sand"><Blocks/></div>
+      <CodeView v-else expanded/>
       <h3>My contribution</h3>
       <ul><li v-for="point in project.did" :key="point">{{point}}</li></ul>
       <div class="tags"><span v-for="tag in project.tags" :key="tag">{{tag}}</span></div>

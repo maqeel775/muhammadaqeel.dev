@@ -1,110 +1,191 @@
 <script setup>
 import { computed, ref } from 'vue'
-import { reports, seriesFor } from '../reports'
-const props = defineProps({ type: String, preview: Boolean })
-const config=reports[props.type]
-const metric=ref(props.type==='helpdesk'?2:0), week=ref(11), group=ref('')
-const data = computed(()=> seriesFor(props.type,group.value))
-const current = computed(()=>config.metrics[metric.value])
-const values = computed(()=>data.value.map(row=>row.values[metric.value]))
-const low = computed(()=>props.type==="helpdesk"?0:Math.floor(Math.min(current.value.target,...values.value))-1)
-const high = computed(()=>props.type==="helpdesk" && metric.value!==2 ? 100:Math.ceil(Math.max(current.value.target,...values.value))+1)
-const y = n=> 126 - 115*(n-low.value)/(high.value-low.value)
-const line = computed(()=>values.value.map((v,i)=>i*50+','+y(v)).join(' '))
-const format=(n,m=metric.value)=>n.toFixed(1)+(config.metrics[m].hours?' h':'%')
-const ranking = computed(()=>config.groups.map(name=>{
-  const row=seriesFor(props.type,name)[week.value]
-  return {name,volume:row.volume,n:row.values[metric.value]}
-}).sort((a,b)=>(a.n-b.n)*(current.value.lower?1:-1)))
-const meets = computed(()=>current.value.lower
-  ? values.value[week.value]<=current.value.target
-  : values.value[week.value]>=current.value.target)
-const change = computed(()=> values.value[week.value]-values.value[week.value-1])
+import { reports, seriesFor, combine, metricsFor, display } from '../reports'
+import Icon from './Icon.vue'
+const props=defineProps({type:String,preview:Boolean})
+const type=props.type
+const config=reports[type], cargo=type==='logistics'
+const group=ref(''), metric=ref(config.start), period=ref(-1)
+const rows=computed(()=>seriesFor(type,group.value))
+const summary=items=>metricsFor(type,period.value<0?combine(items):items[period.value])
+const totals=computed(()=>summary(rows.value))
+const series=computed(()=>rows.value.map(row=>metricsFor(type,row)))
+const colors=cargo?['#48d8bb','#749cfe','#e3b777','#a88adb']:['#ed9468','#63cbd7','#9980ff','#648afa']
+const breakdown=computed(()=>{
+  const list=config.groups.map((name,i)=>({name,color:colors[i],values:summary(seriesFor(type,name))}))
+  return list.sort((a,b)=>b.values[0]-a.values[0])
+})
+const volume=computed(()=>breakdown.value.reduce((sum,x)=>sum+x.values[0],0))
+const donut=computed(()=>{
+  let angle=0
+  return 'conic-gradient('+breakdown.value.map(r=>{
+    const start=angle
+    angle+=360*r.values[0]/volume.value
+    return r.color+' '+start+'deg '+angle+'deg'
+  }).join(',')+')'
+})
+const label=computed(()=>period.value<0?config.period:(cargo?'':'Week of ')+config.labels[period.value]+(cargo?' 2014':' 2016'))
+const values=computed(()=>series.value.map(r=>r[metric.value]))
+const percent=computed(()=>metric.value===1||(!cargo && metric.value===2))
+const limit=computed(()=>{
+  const max=Math.max(...values.value)
+  if(!max) return percent.value?1:4
+  const step=10**Math.floor(Math.log10(max))
+  return Math.ceil(max/step*2)/2*step
+})
+const x=i=>22+i*40
+const y=v=>146-130*v/limit.value
+// Split lines across missing observations. A zero-volume month has no on-time rate.
+const paths=computed(()=>{
+  const parts=[]
+  values.value.forEach((v,i)=>{
+    if(v===null) return
+    if(!i||values.value[i-1]===null) parts.push({start:x(i),line:'M'})
+    const part=parts.at(-1)
+    part.line+=x(i)+' '+y(v)+' '
+    part.end=x(i)
+  })
+  return parts
+})
+function select(i){ period.value=period.value===i?-1:i }
+function format(i,v){return display(type,i,v)}
+const maxima=computed(()=>config.metrics.map((_,i)=>Math.max(...series.value.map(r=>r[i]))||1))
+const id=type+(props.preview?'-card':'-detail')
 </script>
+
 <template>
   <div class="report" :class="[type,{preview}]">
-    <div class="rtitle">
-      <strong><i></i>{{config.title}}</strong>
-      <span>Sample data</span>
-    </div>
-    <div v-if="!preview" class="selects">
-      <label>{{config.group}}
-        <select v-model="group">
-          <option value="">All {{config.group.toLowerCase()}}s</option>
-          <option v-for="name in config.groups" :key="name">{{name}}</option>
+    <div class="screen">
+      <div class="rtitle">
+        <strong><Icon name="chart"/>{{config.title}}</strong>
+        <span v-if="preview">{{config.period}}</span>
+        <select v-else v-model="group" :aria-label="config.group">
+          <option value="">{{config.all}}</option>
+          <option v-for="g in config.groups" :key="g">{{g}}</option>
         </select>
-      </label>
-      <label>Week
-        <select v-model="week"><option v-for="w in 12" :key="w" :value="w-1">Week {{w}}</option></select>
-      </label>
+      </div>
+      <div class="kpis">
+        <component :is="preview?'div':'button'" v-for="(name,i) in config.metrics" :key="name"
+          :aria-pressed="metric===i" @click="metric=i">
+          {{name}}
+          <b>{{format(i,totals[i])}}</b>
+          <svg viewBox="0 0 94 30" aria-hidden="true">
+            <rect v-for="(v,j) in series" :key="j" :x="8*j" :y="29-27*v[i]/maxima[i]" width="5" :height="27*v[i]/maxima[i]" rx="1"/>
+          </svg>
+        </component>
+      </div>
+      <div class="charts">
+        <div class="trend">
+          <div class="panel-title"><b>{{config.metrics[metric]}}</b><span>{{config.interval}}</span></div>
+          <div class="plot">
+            <div class="scale"><span v-for="n in [1,.75,.5,.25,0]" :key="n">{{+(n*limit).toFixed(2)}}{{percent?'%':''}}</span></div>
+            <svg viewBox="0 0 484 160" preserveAspectRatio="none" role="img" :aria-label="values.map((v,i)=>config.labels[i]+' '+format(metric,v)).join(', ')">
+              <defs><linearGradient :id="id" x2="0" y2="1"><stop stop-color="currentColor" stop-opacity=".36"/><stop offset="1" stop-color="currentColor" stop-opacity=".015"/></linearGradient></defs>
+              <path d="M0 16h484M0 48.5h484M0 81h484M0 113.5h484M0 146h484" stroke="#323b49" stroke-dasharray="4 4"/>
+              <template v-if="cargo">
+                <g v-for="path in paths" :key="path.start">
+                  <path :d="path.line+'L'+path.end+' 146H'+path.start+'Z'" :fill="'url(#'+id+')'"/>
+                  <path :d="path.line" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
+                </g>
+                <circle v-for="(v,i) in values" :key="i" :cx="x(i)" :cy="y(v)" :r="v===null?0:period===i?7:4" fill="currentColor" stroke="#101720" stroke-width="1.7"/>
+              </template>
+              <template v-else>
+                <rect v-for="(v,i) in values" :key="i" :x="x(i)-12" :y="y(v)" width="24" :height="146-y(v)" rx="3" :opacity="period===-1||i===period?1:.48" fill="currentColor"/>
+              </template>
+            </svg>
+            <div class="weeks">
+              <component :is="preview?'span':'button'" v-for="(v,i) in values" :key="i" :aria-label="config.labels[i]+' '+format(metric,v)" :aria-pressed="period===i" @click="select(i)"><span>{{cargo?config.labels[i]:config.labels[i].split(' ')[0]}}<small v-if="!cargo && i%4===0">{{config.labels[i].split(' ')[1]}}</small></span></component>
+            </div>
+          </div>
+        </div>
+        <div class="distribution">
+          <div class="panel-title"><b>{{cargo?'Mode split':'By priority'}}</b><span>All</span></div>
+          <div class="ring" :style="{background:donut}"><div><b>{{format(0,volume)}}</b>{{config.unit}}</div></div>
+          <div class="key"><div v-for="r in breakdown" :key="r.name"><i :style="{background:r.color}"/>{{r.name}} <b>{{(100*r.values[0]/volume).toFixed(1)}}%</b></div></div>
+        </div>
+      </div>
+      <template v-if="!preview">
+        <div class="rnote" aria-live="polite">{{label}} · {{group||config.all}} <button v-if="period!==-1||group" @click="period=-1;group=''">Reset</button></div>
+        <table>
+          <thead><tr><th>{{config.group}}</th><th v-for="m in config.metrics" :key="m">{{m}}</th></tr></thead>
+          <tbody><tr v-for="r in breakdown" :key="r.name" :class="{selected:r.name===group}">
+            <td><button :aria-pressed="group===r.name" @click="group=group===r.name?'':r.name"><i :style="{background:r.color}"/>{{r.name}}</button></td>
+            <td v-for="(v,i) in r.values" :key="i">{{format(i,v)}}</td>
+          </tr></tbody>
+        </table>
+      </template>
+      <div v-else class="credit">{{cargo?'USAID / SCMS':'UCI / Incident management'}} <span>{{cargo?'Monthly':'Weekly'}} report</span></div>
     </div>
-    <div class="kpis">
-      <component v-for="(k,i) in config.metrics" :key="k.label" :is="preview?'div':'button'" :aria-pressed="metric===i" @click="metric=i">
-        {{k.label}}<b>{{format(data[week].values[i],i)}}</b>
-      </component>
-    </div>
-    <div class="chart-head"><strong>{{current.label}}</strong><span>Target {{current.target}}{{current.hours?' h':'%'}}</span></div>
-    <svg viewBox="-10 0 570 140" class="plot" role="img" :aria-label="current.label+' by week, '+values.map(v=>format(v)).join(', ')">
-      <defs><linearGradient :id="type+preview" x2="0" y2="1"><stop stop-color="currentColor" stop-opacity=".25"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></linearGradient></defs>
-      <path d="M0 10h550m-550 40h550m-550 40h550m-550 40h550" stroke="#e6e7e8"/>
-      <path v-if="type==='logistics'" :d="'M0 134 L'+line+' L550 134Z'" :fill="'url(#'+type+preview+')'"/>
-
-      <g v-if="type==='logistics'">
-      <polyline :points="line" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/>
-      <circle v-for="(v,i) in values" :key="i" :cx="50*i" :cy="y(v)" :r="week===i?7:4" fill="currentColor" stroke="white" stroke-width="2"/>
-      </g>
-      <g v-else>
-        <rect v-for="(v,i) in values" :key="i" :x="i*50-9" :y="y(v)" :width="18" :height="134-y(v)" fill="currentColor" :opacity="week===i?1:.55" rx="3"/>
-      </g>
-      <path :d="'M0 '+y(current.target)+'h550'" stroke="#545a60" stroke-dasharray="6,5" stroke-width="1.5"/>
-    </svg>
-    <div class="weeks">
-      <component v-for="(v,i) in values" :key="i" :is="preview?'span':'button'" :aria-label="'Week '+(i+1)+' '+format(v)" :aria-pressed="week===i" @click="week=i">{{i+1}}</component>
-    </div>
-    <template v-if="!preview">
-      <p class="rnote" aria-live="polite">Week {{week+1}} · {{data[week].volume.toLocaleString('en-US')}} {{config.unit}} · {{current.label}} {{format(values[week])}}<template v-if="week"> ({{change>0?'+':''}}{{change.toFixed(1)}} {{current.hours?'h':'pp'}} vs. last week)</template></p>
-      <p class="result">{{meets?'Target met':'Target missed'}}<template v-if="values[week]!==current.target"> · {{Math.abs(values[week]-current.target).toFixed(1)}} {{current.hours?'hours':'percentage points'}} {{values[week]>=current.target?'above':'below'}} target</template></p>
-      <p class="formula">{{current.formula}}. {{current.hours?'':'Changes shown in percentage points (pp).'}}</p>
-      <table>
-        <caption>All {{config.group.toLowerCase()}}s · Week {{week+1}}</caption>
-        <thead><tr><th>{{config.group}}</th><th>{{config.unit}}</th><th>{{current.label}}</th></tr></thead>
-        <tbody><tr v-for="(r,i) in ranking" :key="r.name" :class="{highlight:r.name===group}">
-          <td><button @click="group=group===r.name?'':r.name">{{i+1}}. {{r.name}}</button></td><td>{{r.volume}}</td><td>{{format(r.n)}}</td>
-        </tr></tbody>
-      </table>
-    </template>
+    <p v-if="!preview" class="source">{{config.note}}<br>
+      <a :href="config.url" target="_blank" rel="noopener">{{config.source}} ↗</a>
+      <template v-if="!cargo"> · Amaral, Fantinato &amp; Peres (2018) · Aggregated under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></template>
+    </p>
   </div>
 </template>
+
 <style scoped>
-.report{--signal:#087664;--tint:#e7f5ee;background:white;color:#232a30;border-radius:14px;padding:4%;font-size:14px;border:1px solid #15222714}
-.helpdesk{--signal:#6244bd;--tint:#efebfa}
-.rtitle,.rtitle strong,.chart-head,.selects,.weeks{display:flex;align-items:center;justify-content:space-between}
-.rtitle strong{gap:.6em;font-size:1.4em;letter-spacing:-.04em}
-.rtitle i{width:.33em;height:1em;background:var(--signal);box-shadow:.25em 0 var(--tint)}
-.rtitle span{font:600 .8em var(--mono);text-transform:uppercase;color:var(--signal)}
-.selects{gap:.8em;margin-top:22px}
-label{font-size:13px;flex:1}
-label:first-child{flex:1.6}
-select{width:100%;border:1px solid var(--line);border-radius:6px;background:white;display:block;padding:8px 4px;margin-top:5px;color:inherit;font:inherit}
-.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:2%;margin:5% 0}
-.kpis>*{font-size:.94em;text-align:left;background:#f6f7f8;border-radius:7px;padding:7% 6%;line-height:1.4;font-weight:500}
-.kpis>[aria-pressed=true],.weeks>[aria-pressed=true],.highlight{color:var(--signal);background:var(--tint)}
-.kpis b{display:block;font-size:2em;letter-spacing:-.05em;font-weight:600;margin-top:.1em}
-button:hover{color:var(--signal);text-decoration:underline}
-.chart-head{font-size:.95em}
-.chart-head span,.formula{color:#626772}
-.chart-head span:before{content:"";display:inline-block;width:1.4em;border-top:1px dashed;vertical-align:middle;margin-right:.45em}
-.plot{color:var(--signal);width:100%;display:block;margin-top:2%}
-.weeks{margin:0 -2.6%;text-align:center}
-.weeks>*{width:7.5%;font-size:.9em;border-radius:4px;padding:.5em 0}
-.rnote{font-weight:600;margin-top:16px}
-.result{font-size:.95em;margin-top:6px}.formula{font-size:.9em;margin:.4em 0 1.7em}
-table{width:100%;font-size:.95em;border-collapse:collapse;text-align:right;font-variant-numeric:tabular-nums}
-caption,th:first-child,td:first-child{text-align:left}
-caption{font-weight:650;margin-bottom:8px}
-td,th{padding:4px;border-top:1px solid #eaeaea}
-td button,th{padding-block:8px}
-th{text-transform:capitalize;color:#5d6670;font-weight:500}
-.preview{border-radius:1.7cqw;font-size:2.48cqw;width:83%;padding:4.5%;position:absolute;top:11%;box-shadow:0 8px 24px #0001}
-@media(max-width:540px){.report:not(.preview){font-size:12px;padding:12px}.kpis b{font-size:1.65em}.kpis>*{font-size:.86em}.rtitle strong{font-size:1.18em}.rtitle span{font-size:.72em}.weeks button{padding-block:10px}.preview .kpis b{font-size:2em}}
+.report{--accent:#43d5b1;--panel:#151d26;container-type:inline-size;color:#f3f7fd}
+.helpdesk{--accent:#aa93ff;--panel:#1c1d2c}
+.screen{background:#0b1017;border:1px solid #ffffff1b;border-radius:1.5cqw;padding:3cqw;font:500 1.75cqw/1.35 Inter,Arial,sans-serif;font-variant-numeric:tabular-nums}
+.preview{width:87%}
+.preview .screen{box-shadow:0 10px 32px #0007}
+.rtitle,.rtitle strong,.panel-title,.key>div,.rnote,.credit{display:flex;align-items:center;justify-content:space-between}
+.rtitle{font-size:1em;gap:1em;color:#afbbcc}
+.rtitle strong{font:600 1.45em var(--display);letter-spacing:-.03em;gap:.48em;color:#fff}
+.rtitle .icon{width:1.2em;height:1.2em;padding:.15em;border-radius:.2em;background:var(--accent);color:#101824}
+select,.rtitle span{background:var(--panel);color:#dbe6f5;font:inherit;border:1px solid #ffffff1c;padding:.42em .7em;border-radius:.4em}
+.kpis,.charts{display:grid;gap:1.6cqw;margin-top:2cqw}
+.kpis{grid-template-columns:repeat(3,1fr)}
+.kpis>*,.trend,.distribution{background:var(--panel);border:1px solid #ffffff0d;padding:1.6cqw 1.9cqw;border-radius:1cqw}
+.kpis>*{font-size:.95em;color:#b9c6d4;position:relative;text-align:left}
+.kpis>[aria-pressed=true],.kpis button:hover{border-color:var(--accent)}
+.kpis b{display:block;font-size:1.85em;color:white;letter-spacing:-.05em;margin-top:.22em;line-height:1.18}
+.kpis svg{width:36%;right:7%;bottom:21%;position:absolute;fill:var(--accent)}
+.kpis>*:nth-child(2) svg{fill:#6da9ff}
+.kpis>*:last-child svg{fill:#f4a56b}
+.charts{grid-template-columns:2.15fr 1fr}
+.panel-title{font-size:1.04em}
+.panel-title span,.credit{color:#a8b2c4;font-size:.85em}
+.plot{display:grid;grid-template-columns:10% 90%;position:relative;margin-top:1.5cqw}
+.scale{display:flex;flex-direction:column;justify-content:space-between;color:#aab5c6;font-size:.8em;padding-block:1.4cqw 1.1cqw}
+.plot svg{width:100%;height:23cqw;color:var(--accent)}
+.weeks{display:flex;position:absolute;left:10%;inset-block:0 -2.7cqw;right:0;color:#b6c2d1}
+.weeks>*{width:8.333%;display:flex;align-items:end;justify-content:center;font-size:.77em;border-radius:.4em}
+.weeks span{position:relative}
+.weeks small{display:block;position:absolute;top:100%;font-size:1em;left:50%;transform:translateX(-50%)}
+.helpdesk .weeks{bottom:-1.7cqw}
+.weeks button:hover,.weeks button[aria-pressed=true]{background:#ffffff14;color:white}
+.ring{width:12cqw;aspect-ratio:1;display:grid;place-items:center;border-radius:50%;margin:1.55cqw auto}
+.ring div{background:var(--panel);border-radius:50%;width:76%;aspect-ratio:1;display:flex;flex-direction:column;justify-content:center;align-items:center;font-size:.74em;color:#b2bfd1}
+.ring b{font-size:1.61em;letter-spacing:-.04em;color:white}
+.key>div{font-size:.88em;gap:.6em;line-height:1.73;color:#c9d4e2}
+.key b{margin-left:auto;font-weight:550}
+i{display:inline-block;width:.63em;height:.63em;border-radius:50%}
+.credit{margin-top:1.8cqw;font-size:.86em}
+.rnote{margin:20px 0 12px;gap:8px}
+.rnote button,td button:hover,.source a{color:var(--accent);text-decoration:underline;text-underline-offset:3px}
+table{border-collapse:collapse;width:100%;text-align:right;font-size:1em}
+td,th{padding:.7em .3em;border-top:1px solid #ffffff17}
+th{font-weight:500;color:#b9c6d4;font-size:.94em}
+td:first-child,th:first-child{text-align:left}
+td button i{margin-right:.55em}
+.selected{background:#ffffff0a}
+.source{font-size:13px;line-height:1.65;color:var(--muted);margin:16px 0}
+@container (max-width:650px){
+  .report:not(.preview) .screen{font-size:clamp(11px,2.6cqw,14px);border-radius:10px}
+  .report:not(.preview) .charts{grid-template-columns:100%;gap:10px}
+  .report:not(.preview) .trend{padding:12px 8px 30px}
+  .report:not(.preview) .plot svg{height:38cqw}
+  .report:not(.preview) .scale{padding-block:2cqw}
+  .report:not(.preview) .weeks{bottom:-16px}
+  .report:not(.preview) .distribution{display:grid;grid-template-columns:35% 65%;align-items:center;padding:10px}
+  .report:not(.preview) .panel-title{grid-column:1/-1}
+  .report:not(.preview) .ring{width:22cqw}
+  .report:not(.preview) .kpis svg{display:none}
+  .report:not(.preview) .kpis b{font-size:1.55em}
+  .report:not(.preview) .rtitle strong{font-size:1.24em}
+  .report:not(.preview) .kpis>*{padding-block:10px}
+  .report:not(.preview) table{font-size:.95em}
+  .report:not(.preview) .key>div{font-size:1em}
+}
 </style>

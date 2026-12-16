@@ -107,7 +107,7 @@ const logistics = {
   category: 'Data science',
   company: 'Aymakan',
   title: 'Delivery performance',
-  caption: 'A Power BI report for tracking delivery success, lead times and capacity across eight departments.',
+  caption: 'Power BI reporting across eight departments and an analysis of on-time delivery by transport mode.',
   summary: 'A late delivery can be a one-off delay or part of a wider capacity problem. I built a Power BI dashboard for Aymakan so the operations team could compare weekly performance against targets and narrow the view to a single department.',
   did: [
     'Wrote DAX measures for delivery success, average lead time and capacity utilization.',
@@ -123,7 +123,7 @@ const helpdesk = {
   category: 'Data science',
   company: 'Helpdesk analytics',
   title: 'Support quality & SLA',
-  caption: 'An interactive view of service levels, first-contact resolution and reopened tickets by agent.',
+  caption: 'Power BI service reporting and an interactive analysis of reopened and reassigned tickets by priority.',
   summary: 'A ticket can meet its deadline and still come back to the queue. I extended a Power BI dashboard to show how often issues stayed resolved alongside the usual service-level metrics.',
   did: [
     'Used DAX RANKX to compare agent performance within the selected reporting period.',

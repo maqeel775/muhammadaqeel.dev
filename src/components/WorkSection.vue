@@ -2,7 +2,7 @@
 import { computed, onMounted, onUnmounted, ref, nextTick } from 'vue'
 import { projects } from '../data'
 import Report from './Report.vue'
-import Blocks from './Blocks.vue'
+import CodeView from './CodeView.vue'
 import Icon from './Icon.vue'
 import CaseStudy from './CaseStudy.vue'
 const categories = ['All', 'Data science', 'Trading & QA', 'Blockchain']
@@ -50,7 +50,7 @@ onUnmounted(()=>window.removeEventListener('hashchange',sync))
         <div class="stage" :class="p.theme" aria-hidden="true">
           <img v-if="p.shots" :src="'/'+p.shots[0].src" alt="" loading="lazy">
           <Report v-else-if="p.report" :type="p.report" preview/>
-          <Blocks v-else/>
+          <CodeView v-else/>
         </div>
         <div class="eyebrow">{{p.category}} <i/> {{p.report?'Power BI':p.company}}</div>
         <h3>{{p.title}} <Icon name="out"/></h3>

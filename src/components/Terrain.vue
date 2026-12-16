@@ -11,20 +11,23 @@ function paint() {
   el.height = Math.round(570*scale)
   const ctx = el.getContext('2d')
   ctx.scale(scale,scale)
-  const ink = '#252621', paper = '#f8f8f4'
+  const ink = '#a8c9dc', paper = '#0b0e13'
   function line(a,b,color,width=1) {
     ctx.beginPath(); ctx.moveTo(...a); ctx.lineTo(...b)
     ctx.strokeStyle=color;ctx.lineWidth=width;ctx.stroke()
   }
-  for (let x=48;x<731;x+=52) line([x,22],[x,546],'#dedfd7',.65)
-  for (let y=46;y<540;y+=52) line([14,y],[736,y],'#dedfd7',.65)
+  for (let x=48;x<731;x+=52) line([x,22],[x,546],'#303a47',.65)
+  for (let y=46;y<540;y+=52) line([14,y],[736,y],'#303a47',.65)
   for (const x of [100,360,672]) for(const y of [46,254,514]){
-    line([x-5,y],[x+5,y],'#969790');line([x,y-5],[x,y+5],'#969790')
+    line([x-5,y],[x+5,y],'#7e92a8');line([x,y-5],[x,y+5],'#7e92a8')
   }
   ctx.save()
+  const halo=ctx.createRadialGradient(458,211,120,458,211,265)
+  halo.addColorStop(0,'#ff6b283d');halo.addColorStop(1,'#ff6b2800')
+  ctx.fillStyle=halo;ctx.fillRect(190,0,540,480)
   ctx.beginPath();ctx.arc(458,211,145,0,2*Math.PI);ctx.clip()
   let fill=ctx.createLinearGradient(0,56,0,355)
-  fill.addColorStop(0,'#ff5022');fill.addColorStop(.46,'#ff6932');fill.addColorStop(1,'#ffab69')
+  fill.addColorStop(0,'#ff633a');fill.addColorStop(.46,'#ff8547');fill.addColorStop(1,'#ffc887')
   ctx.fillStyle=fill;ctx.fillRect(310,60,296,300)
   let seed=743
   function rand(){seed=seed*16807%2147483647;return seed/2147483647}
@@ -51,8 +54,9 @@ function paint() {
     ctx.lineTo(960,600);ctx.lineTo(-160,600);ctx.closePath()
     ctx.fillStyle=paper;ctx.fill()
     ctx.beginPath();row.forEach(([x,y])=>ctx.lineTo(x,y))
-    ctx.lineWidth=1.05;ctx.strokeStyle=ink;ctx.stroke()
-    if(prev)row.forEach((p,j)=>line(prev[j],p,ink,.82))
+    const mesh='rgba(164,204,228,'+(.87-.55*t)+')'
+    ctx.lineWidth=1.05;ctx.strokeStyle=mesh;ctx.stroke()
+    if(prev)row.forEach((p,j)=>line(prev[j],p,mesh,.85))
     prev=row
   }
   for(const [x,t] of [[191,.59],[354,.31],[539,.72]]){
