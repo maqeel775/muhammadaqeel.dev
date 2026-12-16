@@ -1,74 +1,51 @@
 <script setup>
-import { ref, computed, inject } from 'vue'
-
-const props = defineProps({ study: Object })
-const openShot = inject('openShot')
-const active = ref(0)
-const shot = computed(() => props.study.shots[active.value])
+import { computed, ref } from 'vue'
+import Report from './Report.vue'
+import Icon from './Icon.vue'
+import Blocks from './Blocks.vue'
+const props=defineProps({ project:Object })
+defineEmits(['close'])
+const index=ref(0), zoom=ref(), copied=ref(false), fallback=ref('')
+const shot=computed(()=>props.project.shots[index.value])
+async function share(){
+  try{
+    await navigator.clipboard.writeText(location.href)
+    copied.value=true
+    setTimeout(()=>{ copied.value=false },2300)
+  }catch{ fallback.value=location.href }
+}
 </script>
-
 <template>
-  <article class="case" :id="study.id" :aria-labelledby="`${study.id}-h`">
-    <div class="stage">
-      <div class="chrome" aria-hidden="true">
-        <span></span><span></span><span></span>
-        <b>{{ study.title }} · {{ shot.label }}</b>
-      </div>
-      <button class="screen" :class="{ tall: shot.tall }" type="button" @click="openShot(shot)"
-        :aria-label="`View full size: ${shot.alt}`">
-        <img :src="shot.src" :width="shot.w" :height="shot.h" :alt="shot.alt" loading="lazy" decoding="async">
-      </button>
-      <div class="thumbs" role="tablist" :aria-label="`${study.title} screens`">
-        <button v-for="(s, i) in study.shots" :key="s.src" type="button" role="tab"
-          :aria-selected="i === active" :class="{ on: i === active }" @click="active = i">
-          {{ s.label }}
-        </button>
-      </div>
+  <article>
+    <div class="bar">
+      <div class="eyebrow">{{project.category}}</div>
+      <button @click="share"><Icon :name="copied?'check':'copy'"/> {{copied?'Copied':'Copy link'}}</button>
+      <button class="x" autofocus aria-label="Close project" @click="$emit('close')"><Icon name="close"/></button>
     </div>
-    <div class="text">
-      <div class="lead">
-      <div class="meta">
-        <span class="pill" :class="{ live: study.status === 'Live' }"><span v-if="study.status === 'Live'" class="dot" aria-hidden="true"></span>{{ study.status }}</span>
-        <span>{{ study.company }} · {{ study.when }}</span>
+    <input v-if="fallback" aria-label="Project link" :value="fallback" readonly @focus="$event.target.select()">
+    <div class="detail">
+      <div class="eyebrow">{{project.company}} {{project.when?' / '+project.when:''}}</div>
+      <h2 id="project-title">{{project.title}}<span>.</span></h2>
+      <p>{{project.summary}}</p>
+      <div v-if="project.report">
+        <p class="notice"><b>Interactive reconstruction</b> of my Power BI work using sample data. Select a metric, week or {{project.report==='logistics'?'department':'support agent'}} to explore the report.</p>
+        <Report :type="project.report"/>
       </div>
-      <h3 :id="`${study.id}-h`">{{ study.title }}</h3>
-      <p class="sum">{{ study.summary }}</p>
-      <a v-if="study.link" class="visit" :href="study.link.href" target="_blank" rel="noopener">Visit {{ study.link.label }} ↗</a>
+      <div v-else-if="project.shots">
+        <button class="gallery" :class="project.theme" @click="zoom.showModal()" aria-label="Enlarge screenshot">
+          <img :src="'/'+shot.src" :alt="shot.alt" :class="{portrait:shot.tall}"><Icon name="expand"/>
+        </button>
+        <div class="filters"><button v-for="(s,i) in project.shots" :key="s.src" :aria-pressed="index===i" @click="index=i">{{s.label}}</button></div>
+        <dialog class="zoom" ref="zoom" aria-label="Enlarged screenshot" @click="zoom.close()">
+          <button class="x" aria-label="Close image"><Icon name="close"/></button>
+          <img :src="'/'+shot.src" :alt="shot.alt">
+        </dialog>
       </div>
-      <div class="detail">
-      <h4>What I did</h4>
-      <ul class="did">
-        <li v-for="d in study.did" :key="d">{{ d }}</li>
-      </ul>
-      <ul class="tags"><li v-for="t in study.tags" :key="t">{{ t }}</li></ul>
-      </div>
+      <div v-else class="stage sand"><Blocks/></div>
+      <h3>My contribution</h3>
+      <ul><li v-for="point in project.did" :key="point">{{point}}</li></ul>
+      <div class="tags"><span v-for="tag in project.tags" :key="tag">{{tag}}</span></div>
+      <a v-if="project.link" class="btn dark" target="_blank" rel="noopener" :href="project.link.href">{{project.link.label}} <Icon name="out"/></a>
     </div>
   </article>
 </template>
-
-<style>
-.case{padding:clamp(40px,6vw,72px) 0;border-top:1px solid var(--line)}
-.case:first-of-type{border-top:0;padding-top:0}
-.stage{background:var(--deep);border-radius:20px;padding:0 16px 16px;border:1px solid var(--deep-line);box-shadow:0 24px 60px rgba(0,0,0,.5)}
-.chrome{display:flex;align-items:center;gap:7px;height:42px;padding:0 4px}
-.chrome span{width:10px;height:10px;border-radius:50%;background:#2a3d4d}
-.chrome b{margin-left:10px;font-weight:500;font-size:13.5px;color:var(--deep-soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.screen{display:grid;place-items:center;width:100%;aspect-ratio:16/9;padding:0;border:0;border-radius:10px;background:#05090d;cursor:zoom-in;overflow:hidden}
-.screen img{width:100%;height:100%;object-fit:cover;object-position:top left}
-.screen.tall img{width:auto;height:100%;object-fit:contain}
-.thumbs{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
-.thumbs button{font:600 14px Inter,sans-serif;padding:9px 14px;border-radius:9px;border:1px solid var(--deep-line);background:var(--deep-2);color:var(--deep-soft);cursor:pointer}
-.thumbs button:hover{color:#fff}
-.thumbs button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.case .text{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(28px,5vw,64px);margin-top:clamp(28px,3.5vw,40px)}
-.case .meta{display:flex;align-items:center;flex-wrap:wrap;gap:10px;font-size:14px;color:var(--soft)}
-.case h3{font-size:clamp(28px,3vw,38px);line-height:1.08;margin-top:14px}
-.sum{margin-top:14px;color:var(--soft);font-size:17px}
-.case h4{margin:0 0 10px;font-size:14px;font-weight:700;color:var(--ink)}
-.did{margin:0 0 20px;padding:0;list-style:none;display:grid;gap:10px}
-.did li{position:relative;padding-left:20px;font-size:15.5px}
-.did li::before{content:"";position:absolute;left:2px;top:.62em;width:8px;height:8px;border-radius:2px;background:var(--accent)}
-.visit{display:inline-block;margin-top:18px;font-weight:600;color:var(--accent);text-decoration:none}
-.visit:hover{text-decoration:underline}
-@media (max-width:860px){.case .text{grid-template-columns:1fr}}
-</style>

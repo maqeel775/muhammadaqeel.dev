@@ -1,8 +1,8 @@
-// All site content lives here, so updating the site means editing this file.
+// Profile, case studies and career history. See reports.js for the dashboard demos.
 
 export const profile = {
   name: 'Muhammad Aqeel',
-  title: 'Exchange QA, trading bots and Web3 developer',
+  title: 'Blockchain developer, QA engineer and data analyst',
   location: 'Lahore, Pakistan',
   timezone: 'UTC+5, overlaps EU and US hours',
   now: 'Technical Lead at SM7X',
@@ -29,38 +29,15 @@ export const nav = [
 ]
 
 export const stats = [
-  { value: '6+', label: 'years on exchanges, brokers and Web3' },
-  { value: '50+', label: 'smart contracts in production' },
-  { value: '5', label: 'exchange partners in one BD dashboard' },
-  { value: '95%+', label: 'test coverage on contract suites' }
-]
-
-export const services = [
-  {
-    icon: 'qa',
-    title: 'Exchange and trading QA',
-    text: 'Deposits, withdrawals, swaps, order execution, spreads, margin and P&L, checked against the business rules and the database.'
-  },
-  {
-    icon: 'bot',
-    title: 'Trading bots and automation',
-    text: 'Bots that trade through the user\'s own exchange API keys, with safe key handling, exit logic and a clear results page.'
-  },
-  {
-    icon: 'chart',
-    title: 'Dashboards and KPIs',
-    text: 'Volume, commission, SLA and delivery KPIs turned into dashboards that leadership and BD teams use every day.'
-  },
-  {
-    icon: 'chain',
-    title: 'Smart contracts',
-    text: 'Solidity tokens, sales, staking, DeFi and NFTs on Ethereum, Polygon and BSC, tested with Hardhat and Truffle.'
-  }
+  { value: '6+', label: 'Years of experience' },
+  { value: '50+', label: 'Smart contracts deployed' },
+  { value: '5', label: 'Exchange partners' },
+  { value: '95%+', label: 'Contract test coverage' }
 ]
 
 // Case studies with real screenshots. Private details (client names,
 // account numbers, user IDs and keys) are blurred in the images.
-export const caseStudies = [
+const caseStudies = [
   {
     id: 'bd-workspace',
     status: 'Live',
@@ -74,8 +51,8 @@ export const caseStudies = [
       { src: 'work/sm7x-revenue-report.webp', w: 1600, h: 900, label: 'Monthly report', alt: 'SM7X November 2026 block and revenue dashboard with volume trend, exchange performance and partner network.' }
     ],
     did: [
-      'Defined the KPI model: volume and commission trends, volume by exchange, BD commission payable and change against the previous period.',
-      'Built two views: a master dashboard for the CEO and a personal overview for each BD with targets, top KOLs and outreach.',
+      'Defined KPIs for trading volume, commissions due and changes from the previous period.',
+      'Built an executive dashboard and individual reports showing targets, top affiliates and outreach activity.',
       'Added modules for the KOL roster, outreach, groups, attribution, commissions, data sources and reports.',
       'Brought affiliate data from Bybit, MEXC, BingX, Bitget and LBank into one network view.'
     ],
@@ -95,8 +72,8 @@ export const caseStudies = [
       { src: 'work/sm7x-signals.webp', w: 900, h: 958, label: 'Telegram signals', alt: 'SM7X Telegram channel posting new long and short signals with entry, take profit and stop loss.', tall: true }
     ],
     did: [
-      'Built the full flow: account sign-up, exchange connection with API key and secret, start and stop, and a trades page.',
-      'Blocked unsafe keys: if a key has withdrawal permission, the bot refuses to connect until it is turned off.',
+      'Built sign-up, exchange connections, bot controls and trade history.',
+      'Blocked connections for API keys with withdrawal permissions.',
       'Results page with net P&L, winning and losing P&L, win rate and every closed trade, by day or for any date range.',
       'Exit logic with a trailing stop once fees are covered, plus a Telegram channel that posts each signal.'
     ],
@@ -125,31 +102,60 @@ export const caseStudies = [
   }
 ]
 
-export const moreWork = [
-  {
-    title: 'Centralized crypto exchange and token',
-    meta: 'Interware, blockchain developer and QA',
-    text: 'Helped build a centralized exchange and its token. Tested deposits, withdrawals, swaps and trading end to end, checked balances with SQL, and helped integrate card, e-wallet, open banking and bank transfer payments.',
-    tags: ['SQL', 'Postman', 'Solidity', 'Payments']
-  },
-  {
-    title: 'Smart contracts, DeFi and NFTs',
-    meta: 'Interware, 2020 to 2026',
-    text: '50+ production contracts for token sales, airdrops and staking, plus AMMs, yield farming, an NFT marketplace and a bridge between Ethereum, Polygon and BSC. Cut Polygon transaction costs by up to 70%.',
-    tags: ['Solidity', 'OpenZeppelin', 'Hardhat', 'Truffle', 'Chainlink']
-  },
-  {
-    title: 'Logistics KPI and SLA dashboards',
-    meta: 'Power BI, for Aymakan',
-    text: 'Delivery success, lead times and capacity against targets, with drill-downs across eight departments, plus a helpdesk dashboard for SLA trends, reopened tickets and agent rankings.',
-    tags: ['Power BI', 'DAX', 'SQL']
-  },
-  {
-    title: 'Enterprise supply chain on Hyperledger',
-    meta: 'Interware, blockchain developer',
-    text: 'A private network for supply chain tracking with chaincode and multi-organization consensus. Also ran private Geth networks with custom genesis.',
-    tags: ['Hyperledger Fabric', 'Geth', 'Docker']
-  }
+const logistics = {
+  id: 'logistics',
+  category: 'Data science',
+  company: 'Aymakan',
+  title: 'Delivery performance',
+  caption: 'A Power BI report for tracking delivery success, lead times and capacity across eight departments.',
+  summary: 'A late delivery can be a one-off delay or part of a wider capacity problem. I built a Power BI dashboard for Aymakan so the operations team could compare weekly performance against targets and narrow the view to a single department.',
+  did: [
+    'Wrote DAX measures for delivery success, average lead time and capacity utilization.',
+    'Compared weekly results with targets and the preceding week to highlight changes.',
+    'Added department drill-downs so teams could investigate where performance diverged from the overall trend.'
+  ],
+  tags: ['Power BI', 'DAX', 'KPI design', 'Logistics'],
+  theme: 'apricot',
+  report: 'logistics'
+}
+const helpdesk = {
+  id: 'helpdesk',
+  category: 'Data science',
+  company: 'Helpdesk analytics',
+  title: 'Support quality & SLA',
+  caption: 'An interactive view of service levels, first-contact resolution and reopened tickets by agent.',
+  summary: 'A ticket can meet its deadline and still come back to the queue. I extended a Power BI dashboard to show how often issues stayed resolved alongside the usual service-level metrics.',
+  did: [
+    'Used DAX RANKX to compare agent performance within the selected reporting period.',
+    'Tracked service-level agreement (SLA) compliance over time and added a view of reopened tickets.',
+    'Included first-contact resolution to identify issues that needed additional follow-up.'
+  ],
+  tags: ['Power BI', 'DAX', 'RANKX', 'Service analytics'],
+  theme: 'lilac',
+  report: 'helpdesk'
+}
+
+const web3 = {
+  id: 'smart-contracts', category: 'Blockchain', company: 'Interware', theme: 'sand',
+  title: 'Smart contracts & DeFi',
+  caption: 'Tokens, staking, an NFT marketplace and a bridge connecting Ethereum, Polygon and BSC.',
+  summary: 'I developed more than 50 production smart contracts at Interware. My work ranged from token sales and staking to automated market makers, yield farming and cross-chain transfers.',
+  did: [
+    'Built contracts for token distribution, airdrops and an NFT marketplace. Reduced Polygon transaction costs by up to 70%.',
+    'Wrote Hardhat regression tests to check that unauthorized mint attempts reverted without changing the token supply.',
+    'Helped build a centralized exchange and its token. Tested deposits, withdrawals and swaps, and reconciled balances in SQL.',
+    'Developed chaincode for a private Hyperledger Fabric supply chain network and set up private Geth networks.'
+  ],
+  tags: ['Solidity', 'OpenZeppelin', 'Hardhat', 'Truffle', 'Chainlink', 'Hyperledger Fabric']
+}
+const [workspace, bot, trading] = caseStudies
+export const projects = [
+  { ...workspace, category: 'Trading & QA', theme: 'sage', caption: 'A single view of trading volume, commissions and partner performance across five exchanges.' },
+  logistics,
+  web3,
+  { ...trading, category: 'Trading & QA', theme: 'blue', caption: 'Trading logic, order execution and release testing across web, mobile and the broker back office.' },
+  helpdesk,
+  { ...bot, category: 'Trading & QA', theme: 'stone', caption: 'An automated futures trading system with exchange API connections and trade-level reporting.' }
 ]
 
 export const jobs = [
@@ -165,12 +171,12 @@ export const jobs = [
   },
   {
     when: 'Jan 2020 to Nov 2026',
-    title: 'Blockchain Developer, with exchange QA from 2022',
+    title: 'Blockchain Developer & QA Engineer',
     where: 'Interware Pvt Ltd, Lahore',
     points: [
-      'Smart contracts, DeFi, NFT, cross-chain and enterprise blockchain work.',
-      'Exchange and Dtrader platform testing, trading logic and payment integrations.',
-      'Specifications, acceptance criteria and client reports for trading features and migrations.'
+      'Developed smart contracts for DeFi, NFTs, cross-chain transfers and enterprise supply chains.',
+      'From 2022, tested exchange workflows, trading logic and payment integrations on Dtrader and a crypto exchange.',
+      'Wrote specifications, acceptance criteria and client reports for trading features and migrations.'
     ]
   }
 ]
@@ -186,5 +192,6 @@ export const skills = [
   { name: 'Testing', tags: ['Test plans and cases', 'End-to-end testing', 'API testing', 'Postman', 'SQL checks', 'Chai/Mocha', 'Slither', 'Mythril'] },
   { name: 'Business analysis', tags: ['Specifications', 'User stories', 'Acceptance criteria', 'Workflows', 'KPI design', 'Data mapping'] },
   { name: 'Web3', tags: ['Solidity', 'OpenZeppelin', 'ERC-20/721/1155', 'Hardhat', 'Truffle', 'ethers.js', 'Web3.js', 'Ethereum', 'Polygon', 'BSC', 'IPFS'] },
-  { name: 'Apps and data', tags: ['Vue.js', 'React', 'TypeScript', 'Node.js', 'Python', 'Pandas', 'PostgreSQL', 'Power BI', 'DAX', 'Docker', 'Linux', 'Git'] }
+  { name: 'Data science & BI', tags: ['Power BI', 'DAX', 'SQL', 'Python', 'Pandas', 'PostgreSQL', 'Salesforce reporting', 'Redash'] },
+  { name: 'Development', tags: ['Vue.js', 'React', 'TypeScript', 'Node.js', 'Docker', 'Linux', 'Git'] }
 ]

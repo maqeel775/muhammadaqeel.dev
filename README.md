@@ -1,25 +1,16 @@
-# muhammadaqeel.dev
+# Muhammad Aqeel
 
-Personal portfolio site for Muhammad Aqeel, blockchain developer and crypto exchange QA engineer.
-Live at **https://muhammadaqeel.dev**.
+[Live portfolio](https://muhammadaqeel.dev/) built with Vue 3 and Vite.
 
-Built with **Vue 3** and **Vite**.
+## Development
 
-## Structure
+Run `npm ci`, then `npm run dev`. Run `npm run build` for a static production build in `dist/` and `npm run preview` for a local check.
 
-- `src/data.js` holds all the content: projects, experience, skills, education and links.
-- `src/components/` has one Vue component per section of the page.
-- `src/style.css` holds the shared colour tokens, type and buttons.
-- `cv/` and `fonts/` are static files served as they are.
+- `src/data.js` contains project links, highlights and profile content.
+- `src/reports.js` calculates synthetic data for the [logistics](https://muhammadaqeel.dev/#logistics) and [helpdesk](https://muhammadaqeel.dev/#helpdesk) case studies. Both are browser-based reconstructions of Power BI work. Keep client data private.
+- `src/components/WorkSection.vue` uses project IDs for shareable links. Keep these stable when editing titles.
+- Fonts are bundled locally. Vite copies the public images and the three CV files into the build.
 
-## Run locally
+## Deployment
 
-```bash
-npm install
-npm run dev      # local dev server
-npm run build    # production build in dist/
-```
-
-## Deploy
-
-The server pulls this repo, runs `npm run build` and serves `dist/` with nginx.
+Serve the contents of `dist/` from the domain’s nginx web root. Back up the existing site first. Publish versioned assets before switching the HTML entry point and retain older assets for open tabs.
