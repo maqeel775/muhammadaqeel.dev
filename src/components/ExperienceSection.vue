@@ -1,49 +1,50 @@
 <script setup>
-import { jobs } from '../data.js'
-import BlockIcon from './BlockIcon.vue'
-
-// Turn "bot.sm7x.com" and "sm7x.com" mentions into links without v-html.
-const parts = (text) => text.split(/(sm7x\.com)/).map((t, i, all) =>
-  t === 'sm7x.com' && !all[i - 1]?.endsWith('bot.') ? { link: 'https://sm7x.com', t } : { t })
+import { jobs, education } from '../data.js'
 </script>
 
 <template>
-  <section id="experience" class="band">
-    <div class="wrap xp">
-      <div class="head">
-        <h2>Experience</h2>
-        <p class="intro">Six years at one blockchain company, moving from contracts into exchange QA, then leading the technical side of a crypto affiliate network.</p>
+  <section id="experience" class="band exp" aria-labelledby="exp-h">
+    <div class="wrap cols">
+      <div>
+        <h2 id="exp-h">Experience</h2>
+        <ol class="jobs">
+          <li v-for="j in jobs" :key="j.title" :class="{ cur: j.current }">
+            <p class="when">{{ j.when }}</p>
+            <h3>{{ j.title }}</h3>
+            <p class="where">{{ j.where }}</p>
+            <ul><li v-for="p in j.points" :key="p">{{ p }}</li></ul>
+          </li>
+        </ol>
       </div>
-      <div class="tl">
-        <div v-for="j in jobs" :key="j.when" class="job">
-          <BlockIcon class="blk" :now="!!j.current" />
-          <div class="when">{{ j.when }}</div>
-          <h3>{{ j.title }}</h3>
-          <div class="where">{{ j.where }}</div>
-          <ul>
-            <li v-for="p in j.points" :key="p">
-              <template v-for="(bit, i) in parts(p)" :key="i">
-                <a v-if="bit.link" :href="bit.link" rel="noopener">{{ bit.t }}</a>
-                <template v-else>{{ bit.t }}</template>
-              </template>
-            </li>
-          </ul>
-        </div>
+      <div>
+        <h2 class="edu-h">Education</h2>
+        <ul class="edu">
+          <li v-for="e in education" :key="e.title">
+            <p class="when">{{ e.when }}</p>
+            <h3>{{ e.title }}</h3>
+            <p class="where">{{ e.text }}</p>
+          </li>
+        </ul>
       </div>
     </div>
   </section>
 </template>
 
 <style>
-.xp{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:56px}
-.xp .head{position:sticky;top:110px;align-self:start}
-.job{position:relative;padding:0 0 44px 44px;border-left:2px dashed var(--line);margin-left:13px}
-.job:last-child{padding-bottom:0;border-left-color:transparent}
-.job .blk{position:absolute;left:-15px;top:2px;width:28px;height:28px}
-.job .when{font-size:14px;font-weight:600;color:var(--soft)}
-.job h3{font-size:24px;margin:4px 0 2px;line-height:1.2}
-.job .where{font-weight:500}
-.job ul{margin:14px 0 0;padding:0;list-style:none}
-.job li{padding:8px 0;border-top:1px solid var(--line)}
-@media (max-width:900px){.xp{grid-template-columns:1fr;gap:36px}.xp .head{position:static}}
+.exp{background:var(--surface);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.exp .cols{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(36px,6vw,88px)}
+.jobs{list-style:none;margin:28px 0 0;padding:0}
+.jobs>li{position:relative;padding:0 0 30px 26px;border-left:2px solid var(--line)}
+.jobs>li:last-child{padding-bottom:0}
+.jobs>li::before{content:"";position:absolute;left:-7px;top:4px;width:12px;height:12px;border-radius:50%;background:var(--surface);border:2px solid #9aa8b4}
+.jobs>li.cur::before{background:var(--accent);border-color:var(--accent)}
+.when{font-size:13.5px;font-weight:600;color:var(--soft)}
+.exp h3{font-size:20px;margin-top:4px;line-height:1.25}
+.where{color:var(--soft);font-size:15px}
+.jobs ul{margin:10px 0 0;padding-left:18px;display:grid;gap:5px;font-size:15.5px}
+.edu-h{font-size:clamp(24px,2.4vw,30px)}
+.edu{list-style:none;margin:28px 0 0;padding:0;display:grid;gap:22px}
+.edu li{padding-bottom:22px;border-bottom:1px solid var(--line)}
+.edu li:last-child{border-bottom:0;padding-bottom:0}
+@media (max-width:860px){.exp .cols{grid-template-columns:1fr}}
 </style>

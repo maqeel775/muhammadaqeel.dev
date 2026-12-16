@@ -1,32 +1,42 @@
 <script setup>
 import { profile, cvs } from '../data.js'
-
-const [user, host] = profile.email.split('@')
 </script>
 
 <template>
-  <section id="contact" class="contact">
-    <div class="wrap">
-      <h2>Let's build something together</h2>
-      <p class="intro">Looking for remote roles in blockchain development, exchange QA or technical business analysis. I usually reply within a day.</p>
-      <a class="mail" :href="`mailto:${profile.email}`">{{ user }}<wbr>@{{ host }}</a>
-      <div class="links">
-        <a class="btn" :href="profile.linkedin" rel="noopener">LinkedIn</a>
-        <a v-for="c in cvs" :key="c.file" class="btn ghost" :href="c.file" download>{{ c.label }}</a>
+  <section id="contact" class="band contact" aria-labelledby="contact-h">
+    <div class="wrap grid">
+      <div>
+        <h2 id="contact-h">Hiring for exchange QA, a trading product or a dashboard?</h2>
+        <p class="intro">I reply within a day, usually faster on WhatsApp. Open to remote roles and contract work.</p>
+        <div class="ctas">
+          <a class="btn acc" :href="`mailto:${profile.email}`">{{ profile.email }}</a>
+          <a class="btn ghost" :href="profile.whatsapp" target="_blank" rel="noopener">WhatsApp {{ profile.phone }}</a>
+          <a class="btn ghost" :href="profile.linkedin" target="_blank" rel="noopener">LinkedIn</a>
+        </div>
+      </div>
+      <div class="cvbox">
+        <h3>Download a CV</h3>
+        <p>Pick the version that fits the role.</p>
+        <ul>
+          <li v-for="c in cvs" :key="c.file"><a :href="c.file" download>{{ c.label }} <span aria-hidden="true">↓</span></a></li>
+        </ul>
       </div>
     </div>
   </section>
 </template>
 
 <style>
-.contact{background:var(--accent);color:#fff;padding:clamp(64px,8vw,112px) 0}
-.contact h2{color:#fff}
-.contact .intro{color:#e3e9ff}
-.mail{display:inline-block;margin-top:34px;font-family:"Space Grotesk";font-weight:600;font-size:clamp(20px,4.6vw,56px);letter-spacing:-.02em;color:#fff;text-decoration:none;border-bottom:4px solid #06222e;line-height:1.2}
-.mail:hover{color:#06222e}
-.links{display:flex;flex-wrap:wrap;gap:12px;margin-top:36px}
-.contact .btn{background:#06222e;border-color:#06222e;color:#fff}
-.contact .btn.ghost{background:transparent;border-color:#fff;color:#fff}
-.contact .btn.ghost:hover{background:#fff;color:#06222e}
-@media (max-width:600px){.links{display:grid;grid-template-columns:1fr}.links .btn{justify-content:center}.contact .intro{font-size:17px}}
+.contact{background:var(--deep);color:var(--deep-ink)}
+.contact .grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(32px,5vw,72px);align-items:center}
+.contact .intro{color:var(--deep-soft)}
+.contact .ctas{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+.contact .btn.ghost{color:#fff;border-color:#3a4b5a}
+.contact .btn.ghost:hover{border-color:#fff}
+.cvbox{background:var(--deep-2);border:1px solid var(--deep-line);border-radius:var(--r);padding:24px}
+.cvbox h3{font-size:20px}
+.cvbox p{color:var(--deep-soft);font-size:14.5px;margin-top:4px}
+.cvbox ul{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:8px}
+.cvbox a{display:flex;justify-content:space-between;padding:12px 14px;border-radius:10px;background:#16293a;text-decoration:none;font-weight:600;font-size:15px}
+.cvbox a:hover{background:#1d3448}
+@media (max-width:860px){.contact .grid{grid-template-columns:1fr}}
 </style>

@@ -15,5 +15,5 @@ const copyStatic = {
 
 export default defineConfig({
   plugins: [vue(), copyStatic],
-  publicDir: false
+  publicDir: 'public'
 })
