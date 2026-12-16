@@ -1,6 +1,7 @@
 <script setup>
 import { computed, onMounted, onUnmounted, ref, nextTick } from 'vue'
 import { projects } from '../data'
+import { goToSection, consumeFragment } from '../navigation'
 import Report from './Report.vue'
 import CodeView from './CodeView.vue'
 import Icon from './Icon.vue'
@@ -9,33 +10,54 @@ const categories = ['All', 'Data science', 'Trading & QA', 'Blockchain']
 const filter = ref('All'), selected = ref(), modal = ref()
 const visible = computed(()=>projects.filter(p=> filter.value==='All'||p.category===filter.value))
 const initialTitle = document.title
-function open(e,p){
-  if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return
-  e.preventDefault()
-  history.pushState({fromGrid:true},'', '#'+p.id)
+function open(project) {
+  history.pushState({ project: project.id }, '', '/')
   sync()
 }
-function close(){
-  if (history.state?.fromGrid) history.back()
+function close() {
+  if (history.state?.project) history.back()
   else {
-    history.replaceState(null,'','#work')
-    sync()
-    document.querySelector('#work').scrollIntoView()
+    show()
+    goToSection('work')
   }
 }
-async function sync() {
-  const item = projects.find(p=>'#'+p.id===location.hash)
+async function show(item) {
   document.title = item ? item.title+' | Muhammad Aqeel' : initialTitle
-  if(!item) modal.value.close()
+  if (!item) modal.value.close()
   selected.value = item
-  if(item){
+  if (item) {
     await nextTick()
-    modal.value.showModal()
-    modal.value.scrollTop=0
+    if (!modal.value.open) modal.value.showModal()
+    modal.value.scrollTop = 0
   }
 }
-onMounted(()=>{window.addEventListener('hashchange',sync);sync()})
-onUnmounted(()=>window.removeEventListener('hashchange',sync))
+function sync() {
+  if (location.hash) {
+    const id = consumeFragment()
+    const item = projects.find(p => p.id === id)
+    show(item)
+    if (!item) goToSection(id, true)
+    return
+  }
+  show(projects.find(p => p.id === history.state?.project))
+}
+onMounted(() => {
+  // Initial loads (including refresh) start at the homepage unless a legacy link was supplied.
+  if (location.hash) sync()
+  else {
+    consumeFragment()
+    goToSection('home', true)
+  }
+  window.addEventListener('popstate', sync)
+  window.addEventListener('hashchange', onHashChange)
+})
+function onHashChange() {
+  if (location.hash) sync()
+}
+onUnmounted(() => {
+  window.removeEventListener('popstate', sync)
+  window.removeEventListener('hashchange', onHashChange)
+})
 </script>
 <template>
   <section id="work" class="wrap section">
@@ -46,7 +68,7 @@ onUnmounted(()=>window.removeEventListener('hashchange',sync))
       </div>
     </div>
     <div class="grid">
-      <a v-for="p in visible" :key="p.id" class="project" :href="'#'+p.id" @click="open($event,p)">
+      <a v-for="p in visible" :key="p.id" class="project" href="/" :data-project="p.id" aria-haspopup="dialog" @click.prevent="open(p)">
         <div class="stage" :class="p.theme" aria-hidden="true">
           <img v-if="p.shots" :src="'/'+p.shots[0].src" alt="" loading="lazy">
           <Report v-else-if="p.report" :type="p.report" preview/>

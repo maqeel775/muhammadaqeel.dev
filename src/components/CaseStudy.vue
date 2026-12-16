@@ -9,20 +9,20 @@ const index=ref(0), zoom=ref(), copied=ref(false), fallback=ref('')
 const shot=computed(()=>props.project.shots[index.value])
 async function share(){
   try{
-    await navigator.clipboard.writeText(location.href)
+    await navigator.clipboard.writeText(location.origin + '/')
     copied.value=true
     setTimeout(()=>{ copied.value=false },2300)
-  }catch{ fallback.value=location.href }
+  }catch{ fallback.value=location.origin + '/' }
 }
 </script>
 <template>
   <article>
     <div class="bar">
       <div class="eyebrow">{{project.category}}</div>
-      <button @click="share"><Icon :name="copied?'check':'copy'"/> {{copied?'Copied':'Copy link'}}</button>
+      <button @click="share"><Icon :name="copied?'check':'copy'"/> {{copied?'Copied':'Copy site URL'}}</button>
       <button class="x" autofocus aria-label="Close project" @click="$emit('close')"><Icon name="close"/></button>
     </div>
-    <input v-if="fallback" aria-label="Project link" :value="fallback" readonly @focus="$event.target.select()">
+    <input v-if="fallback" aria-label="Portfolio link" :value="fallback" readonly @focus="$event.target.select()">
     <div class="detail">
       <div class="eyebrow">{{project.company}} {{project.when?' / '+project.when:''}}</div>
       <h2 id="project-title">{{project.title}}<span>.</span></h2>

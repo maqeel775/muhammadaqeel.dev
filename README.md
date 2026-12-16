@@ -9,8 +9,8 @@ Run `npm ci`, then `npm run dev`. Run `npm run build` for a static production bu
 - `src/data.js` contains project links, highlights and profile content.
 - `src/reports.js` computes weighted metrics from public counts in `src/metrics.json`. The public dashboards are separate from the private Power BI projects.
 - `src/examples/` contains a standalone Solidity walkthrough using OpenZeppelin 5.2 and a Hardhat 2 regression test with ethers 6 and the Hardhat Chai matchers.
-- `src/components/WorkSection.vue` uses project IDs for shareable links. Keep these stable when editing titles.
-- Fonts are bundled locally. Vite copies the public images and the three CV files into the build.
+- `src/components/WorkSection.vue` opens projects using browser history state. Old fragment bookmarks are supported and immediately cleaned up. Keep the project IDs stable.
+- Fonts are bundled locally. Vite copies the public images and the five role-specific CV files into the build.
 
 ## Analytics sources
 

@@ -12,6 +12,7 @@ svg,img{display:block}
 ::selection{background:#ffc4a8;color:black}
 :focus-visible{outline:3px solid #7ab7ff;outline-offset:4px}
 .wrap{width:min(87%,1280px);margin-inline:auto}
+[tabindex="-1"]:focus{outline:none}
 .skip{position:fixed;top:-80px;padding:10px;background:var(--panel);z-index:10}
 .skip:focus{top:10px}
 .top,nav,.btn,.menu a,.availability,.actions,.role,.eyebrow,.worktop,.filters,.project h3,.tags,summary,.bar,.bar button,.socials,.bottom,footer a{display:flex;align-items:center}
@@ -25,7 +26,7 @@ nav a:hover,footer a:hover{color:#ff8055}
 .outline{border-color:#465365}
 .downloads{position:relative}
 .downloads .btn{height:44px;padding:0 18px;gap:14px;font-size:14px;border-color:#59616f}
-.menu{position:absolute;right:0;top:calc(100% + 10px);width:255px;border:1px solid var(--line);background:var(--panel);border-radius:12px;box-shadow:0 14px 40px #19231314;padding:7px}
+.menu{position:absolute;right:0;top:calc(100% + 10px);width:min(255px,74vw);max-height:calc(100dvh - 85px);overflow-y:auto;border:1px solid var(--line);background:var(--panel);border-radius:12px;box-shadow:0 14px 40px #19231314;padding:7px}
 .menu a{padding:12px 10px;justify-content:space-between;border-radius:7px;font-size:14px}
 .menu a:hover{background:var(--paper)}
 .burger{display:none}

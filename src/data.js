@@ -16,16 +16,18 @@ export const profile = {
 }
 
 export const cvs = [
-  { label: 'Exchange QA', file: 'cv/Muhammad_Aqeel_CV_Exchange_QA.pdf' },
-  { label: 'Blockchain developer', file: 'cv/Muhammad_Aqeel_CV_Blockchain_Developer.pdf' },
-  { label: 'Business analyst (trading)', file: 'cv/Muhammad_Aqeel_CV_Business_Analyst_Trading.pdf' }
+  { label: 'QA', file: 'cv/Muhammad_Aqeel_QA.pdf' },
+  { label: 'Blockchain Developer', file: 'cv/Muhammad_Aqeel_Blockchain_Developer.pdf' },
+  { label: 'Business Analytics', file: 'cv/Muhammad_Aqeel_Business_Analytics.pdf' },
+  { label: 'Data Analytics', file: 'cv/Muhammad_Aqeel_Data_Analytics.pdf' },
+  { label: 'Data Science', file: 'cv/Muhammad_Aqeel_Data_Science.pdf' }
 ]
 
 export const nav = [
-  { label: 'Work', href: '#work' },
-  { label: 'Experience', href: '#experience' },
-  { label: 'Skills', href: '#skills' },
-  { label: 'Contact', href: '#contact' }
+  { label: 'Work', section: 'work' },
+  { label: 'Experience', section: 'experience' },
+  { label: 'Skills', section: 'skills' },
+  { label: 'Contact', section: 'contact' }
 ]
 
 export const stats = [

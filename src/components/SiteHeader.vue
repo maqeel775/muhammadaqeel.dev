@@ -1,4 +1,5 @@
 <script setup>
+import { goToSection } from '../navigation'
 import { ref, onMounted, onUnmounted } from 'vue'
 import { nav, cvs } from '../data'
 import Icon from './Icon.vue'
@@ -12,9 +13,9 @@ onUnmounted(() => document.removeEventListener('pointerdown', outside))
 <template>
   <header ref="head" @keydown.esc="escape" @focusout="e => { if(e.relatedTarget) outside({target:e.relatedTarget}) }">
     <div class="wrap top">
-      <a class="brand" href="#home" aria-label="Muhammad Aqeel home" @click="close"><img src="../../favicon.svg" alt="" width="62" height="34"></a>
+      <a class="brand" href="/" aria-label="Muhammad Aqeel home" @click.prevent="close(); goToSection('home')"><img src="../../favicon.svg" alt="" width="62" height="34"></a>
       <nav id="nav" :class="{ open: menu }" aria-label="Main">
-        <a v-for="item in nav" :key="item.href" :href="item.href" @click="close">{{ item.label }}</a>
+        <a v-for="item in nav" :key="item.section" href="/" @click.prevent="close(); goToSection(item.section)">{{ item.label }}</a>
       </nav>
       <div class="downloads">
         <button class="btn outline" ref="trigger" type="button" aria-controls="cv-menu" :aria-expanded="cv" @click="cv=!cv; menu=false">Download CV <Icon name="download"/></button>

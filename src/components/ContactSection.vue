@@ -1,4 +1,5 @@
 <script setup>
+import { goToSection } from '../navigation'
 import { profile, cvs } from '../data'
 import Icon from './Icon.vue'
 </script>
@@ -17,7 +18,7 @@ import Icon from './Icon.vue'
           <a v-for="c in cvs" :key="c.file" :href="'/'+c.file" download>{{c.label}} <Icon name="download"/></a>
         </div>
       </div>
-      <div class="bottom"><span>© {{new Date().getFullYear()}} Muhammad Aqeel</span><a href="#home">Back to top <Icon name="down"/></a></div>
+      <div class="bottom"><span>© {{new Date().getFullYear()}} Muhammad Aqeel</span><a href="/" @click.prevent="goToSection('home')">Back to top <Icon name="down"/></a></div>
     </div>
   </footer>
 </template>
