@@ -49,7 +49,7 @@ const shot = computed(() => props.study.shots[active.value])
 <style>
 .case{padding:clamp(40px,6vw,72px) 0;border-top:1px solid var(--line)}
 .case:first-of-type{border-top:0;padding-top:0}
-.stage{background:var(--deep);border-radius:20px;padding:0 16px 16px;box-shadow:0 22px 50px rgba(10,22,32,.18)}
+.stage{background:var(--deep);border-radius:20px;padding:0 16px 16px;border:1px solid var(--deep-line);box-shadow:0 24px 60px rgba(0,0,0,.5)}
 .chrome{display:flex;align-items:center;gap:7px;height:42px;padding:0 4px}
 .chrome span{width:10px;height:10px;border-radius:50%;background:#2a3d4d}
 .chrome b{margin-left:10px;font-weight:500;font-size:13.5px;color:var(--deep-soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -59,7 +59,7 @@ const shot = computed(() => props.study.shots[active.value])
 .thumbs{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 .thumbs button{font:600 14px Inter,sans-serif;padding:9px 14px;border-radius:9px;border:1px solid var(--deep-line);background:var(--deep-2);color:var(--deep-soft);cursor:pointer}
 .thumbs button:hover{color:#fff}
-.thumbs button.on{background:#fff;color:var(--ink);border-color:#fff}
+.thumbs button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .case .text{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(28px,5vw,64px);margin-top:clamp(28px,3.5vw,40px)}
 .case .meta{display:flex;align-items:center;flex-wrap:wrap;gap:10px;font-size:14px;color:var(--soft)}
 .case h3{font-size:clamp(28px,3vw,38px);line-height:1.08;margin-top:14px}

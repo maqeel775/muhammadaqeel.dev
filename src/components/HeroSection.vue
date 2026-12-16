@@ -45,7 +45,7 @@ import { profile, cvs } from '../data.js'
 .hero-where{margin-top:22px;font-size:14.5px;color:var(--soft)}
 .portrait{position:relative;margin:0;justify-self:end;width:min(100%,420px)}
 .portrait img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:22px;border:1px solid var(--line)}
-.ticket{position:absolute;left:-36px;bottom:-34px;display:grid;gap:2px;background:var(--deep);color:var(--deep-ink);padding:14px 18px;border-radius:14px;box-shadow:0 14px 34px rgba(10,22,32,.22);max-width:290px}
+.ticket{position:absolute;left:-36px;bottom:-34px;display:grid;gap:2px;background:var(--surface-2);border:1px solid #2c3f4d;color:var(--deep-ink);padding:14px 18px;border-radius:14px;box-shadow:0 18px 40px rgba(0,0,0,.45);max-width:290px}
 .ticket .lbl{font-size:12px;font-weight:600;color:var(--up)}
 .ticket strong{font-family:"Space Grotesk";font-size:17px}
 .ticket .sub{font-size:13.5px;color:var(--deep-soft)}

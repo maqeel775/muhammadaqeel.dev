@@ -36,7 +36,7 @@ import { jobs, education } from '../data.js'
 .jobs{list-style:none;margin:28px 0 0;padding:0}
 .jobs>li{position:relative;padding:0 0 30px 26px;border-left:2px solid var(--line)}
 .jobs>li:last-child{padding-bottom:0}
-.jobs>li::before{content:"";position:absolute;left:-7px;top:4px;width:12px;height:12px;border-radius:50%;background:var(--surface);border:2px solid #9aa8b4}
+.jobs>li::before{content:"";position:absolute;left:-7px;top:4px;width:12px;height:12px;border-radius:50%;background:var(--surface);border:2px solid #5d6f7d}
 .jobs>li.cur::before{background:var(--accent);border-color:var(--accent)}
 .when{font-size:13.5px;font-weight:600;color:var(--soft)}
 .exp h3{font-size:20px;margin-top:4px;line-height:1.25}

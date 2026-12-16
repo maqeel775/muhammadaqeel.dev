@@ -39,12 +39,12 @@ onBeforeUnmount(() => { document.removeEventListener('keydown', onKey); wide.rem
 .top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
 .top .wrap{display:flex;align-items:center;justify-content:space-between;height:66px;gap:16px}
 .brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-family:"Space Grotesk";font-weight:600;font-size:17px}
-.mono{display:grid;place-items:center;width:34px;height:34px;border-radius:9px;background:var(--ink);color:#fff;font-size:13px;letter-spacing:.02em}
+.mono{display:grid;place-items:center;width:34px;height:34px;border-radius:9px;background:var(--accent);color:#fff;font-size:13px;letter-spacing:.02em}
 .nav{display:flex;gap:28px;align-items:center;font-size:15px;font-weight:500}
 .nav a:not(.btn){text-decoration:none;color:var(--soft)}
 .nav a:not(.btn):hover{color:var(--ink)}
 .nav .btn{min-height:40px}
-.menu-btn{display:none;width:44px;height:44px;border-radius:10px;border:1.5px solid #c3ccd5;background:transparent;color:var(--ink);cursor:pointer;place-items:center}
+.menu-btn{display:none;width:44px;height:44px;border-radius:10px;border:1.5px solid #364856;background:transparent;color:var(--ink);cursor:pointer;place-items:center}
 .menu-btn svg{width:20px;height:20px}
 .mnav{display:none}
 @media (max-width:820px){

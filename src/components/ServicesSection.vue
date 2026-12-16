@@ -32,7 +32,7 @@ const icons = {
 .services{padding-top:0}
 .svc{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
 .svc li{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:24px}
-.svc svg{width:38px;height:38px;padding:8px;border-radius:10px;background:color-mix(in srgb,var(--accent) 10%,#fff);color:var(--accent)}
+.svc svg{width:38px;height:38px;padding:8px;border-radius:10px;background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--accent)}
 .svc h3{font-size:19px;margin-top:16px;line-height:1.25}
 .svc p{margin-top:8px;color:var(--soft);font-size:15px}
 @media (max-width:980px){.svc{grid-template-columns:repeat(2,minmax(0,1fr))}}
